@@ -73,8 +73,12 @@ def allowed_by_robots(host: str, path: str) -> bool:
         parser=RobotFileParser()
         parser.parse(text.splitlines())
         return bool(parser.can_fetch("MARULegalCollector", "https://"+host+path))
-    except (HTTPError, URLError, TimeoutError, UnicodeError, ValueError, OSError):
-        return False   # Strict: cannot validate robots, so do not query.
+    except HTTPError as exc:
+        # RFC 9309: robots.txt HTTP 404/410 means no robots rules exist;
+        # it does not by itself grant copyright or reuse permission.
+        return exc.code in (404,410)
+    except (URLError, TimeoutError, UnicodeError, ValueError, OSError):
+        return False   # Unknown failure: fail closed.
 
 def summarize_crossref(payload: dict) -> list[dict]:
     works = payload.get("message", {}).get("items", [])
