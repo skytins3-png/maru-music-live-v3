@@ -1,0 +1,44 @@
+name: MARU authorized metadata collection and audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 0 * * *' # 09:35 Korea time; GitHub schedule can be delayed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maru-legal-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify fail-closed policy and data-minimization tests
+        run: python -m unittest discover -s scripts -p 'test_maru_legal_collector.py' -v
+      - name: Run one curated API metadata collection pass
+        env:
+          MARU_REPORT: reports/maru_legal_metadata.json
+        run: python scripts/maru_legal_collector.py
+      - name: Verify report excludes full-text and blocked data
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open('reports/maru_legal_metadata.json',encoding='utf-8'))
+          assert 'items' in p and 'decisions' in p
+          assert all(set(item) <= {'source','doi','title','publisher','record_url','rights'} for item in p['items'])
+          assert all('content' not in decision and 'body' not in decision for decision in p['decisions'])
+          print('Approved metadata only:',len(p['items']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MARU-LEGAL-METADATA-REPORT
+          path: reports/maru_legal_metadata.json
+          retention-days: 30
+          if-no-files-found: error
