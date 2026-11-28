@@ -117,7 +117,7 @@ public final class MaruMobileRecoveryActivity extends Activity {
                     if(si>=0&&!c.isNull(si))length=c.getLong(si);
                 }
             }catch(Exception ignored){}
-            String result;
+            String diagnosis;
             try(InputStream in=getContentResolver().openInputStream(uri)){
                 if(in==null)throw new IllegalStateException("파일 열기 실패");
                 MessageDigest d=MessageDigest.getInstance("SHA-256");
@@ -131,10 +131,10 @@ public final class MaruMobileRecoveryActivity extends Activity {
                 String lower=name.toLowerCase(Locale.ROOT);
                 boolean caution=lower.endsWith(".apk")||lower.endsWith(".dex")||lower.endsWith(".jar")||
                     lower.endsWith(".sh")||lower.endsWith(".exe")||lower.endsWith(".bat")||lower.endsWith(".js");
-                result="파일: "+name+" | 크기: "+read+" bytes | SHA-256: "+hex
+                diagnosis="파일: "+name+" | 크기: "+read+" bytes | SHA-256: "+hex
                     +" | 위험 판정: 불가능 | "+(caution?"실행 가능 형식, 설치·실행 전 출처 확인 필요":"확장자만으로 안전 판정 불가");
-            }catch(Exception e){result="검사 실패: "+e.getClass().getSimpleName();}
-            String finalResult=result;ui.post(()->append("HAPPY · 파일 해시 검사: "+finalResult));
+            }catch(Exception e){diagnosis="검사 실패: "+e.getClass().getSimpleName();}
+            String finalResult=diagnosis;ui.post(()->append("HAPPY · 파일 해시 검사: "+finalResult));
         });
     }
     private void append(String line){
