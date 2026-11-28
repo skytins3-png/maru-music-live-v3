@@ -70,7 +70,7 @@ jobs:
         with:
           name: MARU-AGENCY-MOBILE-RESTORE-ANDROID-APK
           path: |
-            MARU-ONE-ALL-SYSTEMS-20261124.apk
+            MARU-AGENCY-MOBILE-RESTORE-20261129.apk
             SHA256SUMS.txt
             SIGNER.txt
           if-no-files-found: error
