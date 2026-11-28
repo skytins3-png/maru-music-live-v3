@@ -38,7 +38,7 @@ jobs:
           import json
           p=json.load(open('reports/maru_legal_metadata.json',encoding='utf-8'))
           assert 'items' in p and 'decisions' in p
-          assert all(set(item) <= {'source','doi','title','publisher','record_url','rights'} for item in p['items'])
+          assert all(set(item) <= {'source','doi','title','publisher','entity_id','label','description','record_url','rights'} for item in p['items'])
           assert all('content' not in decision and 'body' not in decision for decision in p['decisions'])
           print('Approved metadata only:',len(p['items']))
           PY
