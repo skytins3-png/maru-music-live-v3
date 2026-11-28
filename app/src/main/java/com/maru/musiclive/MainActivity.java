@@ -1271,6 +1271,8 @@ public final class MainActivity extends ComponentActivity implements PlaybackSer
         root.addView(button("원곡 라디오 재생 화면", v -> showHomePlayer()));
 
         root.addView(text("② AI 총괄 · 검사 기록과 미연결 상태", 17, true));
+        root.addView(button("MARU 모바일 복구 · 7명 역할기록·파일 SHA-256 보안점검·데이터 수집", v ->
+                startActivity(new Intent(this, MaruMobileRecoveryActivity.class))));
         root.addView(text("MARU · LEO · TOTO · MIMI · HAPPY · TORI · NURI "
                 + "(자동 점검 역할, 독립 AI 실행은 확인되지 않음)", 12, false));
         root.addView(button("MARU AI 7개 역할 · 실제 실행 로그", v ->
