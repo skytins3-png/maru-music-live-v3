@@ -74,7 +74,7 @@ public final class MaruMobileRecoveryActivity extends Activity {
     }
     private void addText(String text,int size,boolean strong){
         TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(Color.WHITE);
-        v.setPadding(5,10,5,12);if(strong)v.setTypeface(null,1);layout.addView(v);
+        v.setPadding(5,10,5,12);if(strong)v.setTypeface(null,android.graphics.Typeface.BOLD);layout.addView(v);
     }
     private void addButton(String title,Runnable action){
         Button b=new Button(this);b.setText(title);b.setAllCaps(false);layout.addView(b);
