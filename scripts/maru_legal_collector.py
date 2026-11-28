@@ -23,6 +23,14 @@ AGENT = "MARULegalCollector/1.0 (+https://github.com/skytins3-png/maru-music-liv
 # Reviewed registry: Crossref's bibliographic *metadata* is largely CC0/public domain.
 # Do not copy publisher-supplied abstracts or linked articles.
 SOURCES = {
+    "wikidata": {
+        "host": "www.wikidata.org",
+        "endpoint": "/w/api.php",
+        "rights": "Wikidata structured entity data CC0; no Wikipedia article text",
+        "policy": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+        "query": {"action":"wbsearchentities","search":"music","language":"en","format":"json",
+                  "limit":"4","maxlag":"5"},
+    },
     "crossref": {
         "host": "api.crossref.org",
         "endpoint": "/works",
@@ -98,6 +106,24 @@ def summarize_crossref(payload: dict) -> list[dict]:
                     "rights":"bibliographic metadata only (CC0/factual); linked full text not copied"})
     return out
 
+def summarize_wikidata(payload: dict) -> list[dict]:
+    entities=payload.get("search",[])
+    if not isinstance(entities,list):return []
+    out=[]
+    for entity in entities[:4]:
+        if not isinstance(entity,dict):continue
+        eid=entity.get("id","")
+        if not isinstance(eid,str) or not eid.startswith("Q") or not eid[1:].isdigit():continue
+        label=entity.get("label","")
+        description=entity.get("description","")
+        if not isinstance(label,str):label=""
+        if not isinstance(description,str):description=""
+        out.append({"source":"Wikidata","entity_id":eid,"label":label[:240],
+                    "description":description[:240],
+                    "record_url":"https://www.wikidata.org/wiki/"+eid,
+                    "rights":"Wikidata structured data CC0; Wikipedia article text excluded"})
+    return out
+
 def collect() -> dict:
     log={"checked_at_utc":dt.datetime.now(dt.timezone.utc).isoformat(),"mode":"fail-closed",
          "rights_notice":"Metadata only. Site ToS and jurisdiction may require further review.",
@@ -114,7 +140,7 @@ def collect() -> dict:
         try:
             data=request_bytes(url,"application/json")
             obj=json.loads(data)
-            items=summarize_crossref(obj)
+            items=summarize_crossref(obj) if name=="crossref" else summarize_wikidata(obj)
             log["items"].extend(items)
             log["decisions"].append({"source":name,"status":"metadata_only","count":len(items),"policy":source["policy"]})
         except (HTTPError,URLError,TimeoutError,OSError,ValueError,json.JSONDecodeError) as exc:
