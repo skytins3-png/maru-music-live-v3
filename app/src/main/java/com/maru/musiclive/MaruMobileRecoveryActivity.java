@@ -52,6 +52,12 @@ public final class MaruMobileRecoveryActivity extends Activity {
         addText("MARU 총괄 | LEO 수집 | TOTO 분석 | MIMI 보고 | HAPPY 시스템 | TORI 연동 | NURI 개선",14,false);
         addButton("업무 기록 입력 · 에이전트 지정",()->enterTask());
         addButton("데이터 수집 기록 · URL/메모 저장",()->enterData());
+        addText("자동 사이트 수집 · 허용된 공개 메타데이터",19,true);
+        addText("서버의 MARU 수집기는 허용 목록의 공식 API만 정기 방문합니다. robots.txt와 허가 범위를 확인하며, 불허·불명확한 본문은 저장하지 않고 차단 사유만 기록합니다. Android 앱 자체가 백그라운드에서 모든 웹사이트를 탐색하는 것은 아닙니다.",13,false);
+        addButton("자동 수집 실행 기록 · 보고서 보기",()->openCollectorRuns());
+        addButton("수집 범위·허용 기준 확인",()->openLink(
+            "https://www.crossref.org/documentation/retrieve-metadata/"));
+
         addText("보안 · 악성 파일 점검",19,true);
         addText("사용자가 선택한 파일의 SHA-256, 크기와 확장자를 점검합니다. 바이러스 판정·치료가 아니며 어떤 파일도 수정하거나 삭제하지 않습니다.",13,false);
         addButton("내 파일 선택 · SHA-256 검사",()->pickFile());
@@ -79,6 +85,15 @@ public final class MaruMobileRecoveryActivity extends Activity {
     private void addButton(String title,Runnable action){
         Button b=new Button(this);b.setText(title);b.setAllCaps(false);layout.addView(b);
         b.setOnClickListener(v->action.run());
+    }
+    private void openLink(String address){
+        try {
+            Intent web=new Intent(Intent.ACTION_VIEW,Uri.parse(address));
+            startActivity(web);
+        }catch(Exception e){append("브라우저를 열 수 없습니다.");}
+    }
+    private void openCollectorRuns(){
+        openLink("https://github.com/skytins3-png/maru-music-live-v3/actions/workflows/maru-legal-collection.yml");
     }
     private void enterTask(){
         String[] roles={"MARU · 총괄","LEO · 수집","TOTO · 분석","MIMI · 보고","HAPPY · 시스템","TORI · 통신","NURI · 학습"};
