@@ -31,6 +31,13 @@ class LegalCollectionTest(unittest.TestCase):
         self.assertNotIn("SECRET",text)
         self.assertNotIn("private",text)
         self.assertIn("doi",result[0])
+    def test_wikidata_only_cc0_structured_fields(self):
+        data={"search":[{"id":"Q1","label":"music","description":"art form",
+                          "match":{"text":"SECRET ARTICLE FULL TEXT"}}]}
+        out=c.summarize_wikidata(data)
+        self.assertEqual(len(out),1)
+        self.assertEqual(out[0]["entity_id"],"Q1")
+        self.assertNotIn("SECRET",str(out))
     def test_blocked_site_stores_no_payload(self):
         with patch.object(c,"allowed_by_robots",return_value=False):
             result=c.collect()
