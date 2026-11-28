@@ -119,7 +119,8 @@ def collect() -> dict:
             log["decisions"].append({"source":name,"status":"metadata_only","count":len(items),"policy":source["policy"]})
         except (HTTPError,URLError,TimeoutError,OSError,ValueError,json.JSONDecodeError) as exc:
             # Never store fetched response, rejected text or secrets.
-            log["decisions"].append({"source":name,"status":"blocked","reason":type(exc).__name__})
+            reason=("HTTP_"+str(exc.code)) if isinstance(exc,HTTPError) else type(exc).__name__
+            log["decisions"].append({"source":name,"status":"blocked","reason":reason})
             log["upgrade_suggestions"].append("Check API connectivity, license and rate limits before retry.")
         time.sleep(MIN_INTERVAL)
     return log
