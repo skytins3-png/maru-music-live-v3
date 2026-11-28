@@ -63,7 +63,7 @@ jobs:
           fi
           grep -F 'READ_MEDIA_AUDIO' /tmp/maru-fullhub-manifest.txt
           cp "$APK" MARU-AGENCY-MOBILE-RESTORE-20261129.apk
-          sha256sum MARU-ONE-ALL-SYSTEMS-20261124.apk > SHA256SUMS.txt
+          sha256sum MARU-AGENCY-MOBILE-RESTORE-20261129.apk > SHA256SUMS.txt
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" > SIGNER.txt
           echo "Full-hub installer signed; prior MARU packages and data are untouched."
       - uses: actions/upload-artifact@v4
