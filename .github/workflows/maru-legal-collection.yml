@@ -1,6 +1,12 @@
 name: MARU authorized metadata collection and audit
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/maru_legal_collector.py'
+      - 'scripts/test_maru_legal_collector.py'
+      - '.github/workflows/maru-legal-collection.yml'
   schedule:
     - cron: '35 0 * * *' # 09:35 Korea time; GitHub schedule can be delayed
 
