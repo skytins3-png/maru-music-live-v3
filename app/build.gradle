@@ -23,6 +23,10 @@ android {
         if (project.hasProperty('maruFullHub')) {
             applicationId 'com.maru.musiclive.fullhub.v20261124'
         }
+        // Mobile recovery is a distinct side-by-side APK; never overwrite older private data.
+        if (project.hasProperty('maruMobileRestore')) {
+            applicationId 'com.maru.musiclive.agencyrestore.v20261129'
+        }
         // Distinct BIGO-ready build, separate from every previous MARU install.
         // Cannot silently launch BIGO's live room or hijack its microphone.
         if (project.hasProperty('maruBigoReady')) {
@@ -50,7 +54,7 @@ android {
         buildConfigField 'boolean', 'AHWAN_CLIP_ONLY',
                 project.hasProperty('maruClipOnly') ? 'true' : 'false'
         buildConfigField 'boolean', 'MARU_FULL_HUB',
-                (project.hasProperty('maruFullHub') || project.hasProperty('maruBigoReady') || project.hasProperty('maruDirectRtmp')) ? 'true' : 'false'
+                (project.hasProperty('maruFullHub') || project.hasProperty('maruMobileRestore') || project.hasProperty('maruBigoReady') || project.hasProperty('maruDirectRtmp')) ? 'true' : 'false'
         buildConfigField 'boolean', 'MARU_DIRECT_RTMP',
                 project.hasProperty('maruDirectRtmp') ? 'true' : 'false'
         // Dedicated MARU voice-bridge APK installs beside earlier differently signed
@@ -78,6 +82,8 @@ android {
                 ? 'MARU OBS없는 직접송출'
                 : project.hasProperty('maruBigoReady')
                 ? 'MARU BIGO 방송연결'
+                : project.hasProperty('maruMobileRestore')
+                ? 'MARU AI 모바일 복구'
                 : project.hasProperty('maruFullHub')
                 ? 'MARU ONE 통합 조종실'
                 : project.hasProperty('maruAutoScan')
